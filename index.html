@@ -19,7 +19,7 @@ button{font:inherit;padding:9px 14px;border-radius:4px;border:1px solid var(--bl
 button.p{background:var(--blue);color:var(--on)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:6px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;white-space:nowrap}
 .total td{font-size:22px;font-weight:700;color:var(--blue);border:0}
-@media print{section:not(#out),h1,#copy{display:none}}
+@media print{section:not(#out),h1,#copy,#kakao{display:none}}
 </style></head><body><main>
 <h1>도배 견적서</h1>
 <section><h2>현장</h2><div class="g">
@@ -34,17 +34,18 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{p
 <section><h2>인건비</h2><div class="g">
 <label>기공(품)<input type="number" step="1" id="mg"></label><label>보조(품)<input type="number" step="1" id="mb"></label></div></section>
 <section><h2>부자재</h2><div id="mats"></div></section>
-<section id="out"><h2>견적서</h2><div id="who"></div><table id="sum"></table><p><button class="p" id="copy">견적 내용 복사</button></p></section>
+<section id="out"><h2>견적서</h2><div id="who"></div><table id="sum"></table><p><button class="p" id="kakao">카카오톡으로 보내기</button> <button id="copy">견적 내용 복사</button></p></section>
 <section><button id="reset">초기화</button> <small style="color:var(--mute)">단가·배수까지 모두 처음 상태로 돌아가요</small></section>
 </main>
 <script>
-const VER=6,WG=300000,WB=180000,P={w:1.06,l:15.6};
+const VER=7,WG=300000,WB=180000,P={w:1.06,l:15.6};
 const mk=()=>({v:VER,name:"",phone:"",addr:"",date:new Date().toLocaleDateString("sv"),mode:"py",py:"",mul:3.5,pyS:"",mulS:2.5,adj:0,price:"",crew:{g:0,b:0},
-rooms:[{n:"거실",w:"",d:"",h:2.4,wall:true,ceil:true}],sub:{"텍스":{q:0,p:15000},"심부직":{q:0,p:25000},"실리콘":{q:0,p:2000},"본드":{q:0,p:5000},"네바리":{q:0,p:6000},"초배 추가":{q:1,p:""}}});
+rooms:[{n:"거실",w:"",d:"",h:2.4,wall:true,ceil:true}],sub:{"텍스":{q:0,p:18000},"심부직":{q:0,p:30000},"실리콘":{q:0,p:2000},"본드":{q:0,p:5000},"네바리":{q:0,p:6000},"삼중지":{q:0,p:1000},"씽":{q:0,p:500},"기타":{q:1,p:""}}});
 let S=mk();try{S=Object.assign(mk(),JSON.parse(localStorage.getItem("dobae2")))}catch(e){}
 if(S.price&&typeof S.price=="object")S.price=S.price[S.paper||"s"]||S.price.s||S.price.g||S.price.n||"";
 if(S.crew&&S.crew.n)S.crew=S.crew.n;
 if(S.v<6)S.mode="py";
+if(S.v<7){const o=S.sub||{},n=mk().sub;for(const k in n)if(o[k])n[k].q=o[k].q;if(o["초배 추가"]){n["기타"].q=o["초배 추가"].q;n["기타"].p=o["초배 추가"].p}S.sub=n}
 S.v=VER;
 const $=s=>document.querySelector(s),num=v=>+v||0,won=v=>Math.round(v).toLocaleString()+"원";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -86,6 +87,7 @@ $("#adjp").onclick=()=>{S.adj=Math.round(num(S.adj))+1;fill();calc()};
 let rt;$("#reset").onclick=e=>{const b=e.target;if(!rt){b.textContent="한 번 더 누르면 모두 초기화";rt=setTimeout(()=>{rt=0;b.textContent="초기화"},3000);return}
 clearTimeout(rt);rt=0;b.textContent="초기화";S=mk();draw()};
 $("#add").onclick=()=>{S.rooms.push({n:"",w:"",d:"",h:2.4,wall:true,ceil:true});draw()};
+$("#kakao").onclick=async e=>{const b=e.target;try{if(navigator.share){await navigator.share({text});return}await navigator.clipboard.writeText(text);b.textContent="복사했어요. 카톡에 붙여넣으세요"}catch(x){if(x.name!="AbortError")b.textContent="안 열리면 '견적 내용 복사'를 눌러주세요"}};
 $("#copy").onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(text);b.textContent="복사했어요"}catch(x){b.textContent="복사가 안 되면 화면을 캡처해 주세요"}};
 draw();
 </script></body></html>
